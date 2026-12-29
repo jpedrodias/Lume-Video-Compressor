@@ -1,0 +1,87 @@
+﻿Lume 1.2.1  |  Distribuições e componentes de terceiros
+
+Os componentes externos mantêm as respetivas licenças e os direitos dos
+seus autores. Os programas FFmpeg, FFprobe e FFplay são executados como
+processos separados. Os módulos Qt são carregados dinamicamente.
+
+CPython 3.13.17 para Windows x64, Python Software Foundation
+Pacote Python para NuGet. Estão incluídos o intérprete, a biblioteca padrão,
+os módulos nativos e o instalador pip 26.2.2 em ensurepip. Foram omitidos os
+cabeçalhos e as bibliotecas de desenvolvimento e a cópia pré-instalada do pip.
+Licenças em ferramentas\python\LICENSE.txt e no wheel de ensurepip.
+https://www.nuget.org/packages/python/3.13.17
+https://api.nuget.org/v3-flatcontainer/python/3.13.17/python.3.13.17.nupkg
+SHA-256 do pacote original
+dce409744b088f94c6e37ba41f8100c384c27e029e843237364c602d30d475e5
+https://github.com/python/cpython/tree/v3.13.17
+https://github.com/pypa/pip/tree/26.2.2
+
+PySide6 Essentials e Shiboken6 6.10.3, The Qt Company e colaboradores
+Wheels win_amd64 originais do PyPI na pasta ferramentas\wheels.
+As somas SHA-256 constam do requirements.txt. Os metadados e avisos
+dos pacotes constam dos diretórios .dist-info nos wheels. A interface
+usa Qt Core, Gui, Widgets e Svg. Consultar LGPL-3 e GPL-3 nesta pasta.
+https://pypi.org/project/PySide6-Essentials/6.10.3/
+https://pypi.org/project/shiboken6/6.10.3/
+https://code.qt.io/cgit/pyside/pyside-setup.git/?h=6.10.3
+https://download.qt.io/archive/qt/6.10/6.10.3/
+https://www.qt.io/licensing/open-source-lgpl-obligations
+
+FFmpeg, FFprobe, FFplay 9.1 full shared, compilação de Gyan Doshi para Windows x64
+Binários e bibliotecas da pasta bin, sem alterações. A configuração, as
+versões das bibliotecas, a ligação ao código de origem e o texto GPL v3 encontram-se
+em ferramentas\ffmpeg\README.txt e ferramentas\ffmpeg\LICENSE.
+https://www.gyan.dev/ffmpeg/builds/
+https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-full_build-shared.7z
+SHA-256 da distribuição original
+6bc6f09cd4379ed914489728044c1e0115861a9d47f7a1c07d71b8bec02708d7
+https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+https://github.com/FFmpeg/FFmpeg/archive/74e4393595.tar.gz
+
+FFmpeg 8.1.1 Essentials para Windows x64, compilação de Gyan Doshi
+Executável estático, sem alterações, utilizado só para a compatibilidade
+com NVENC 13.0. Consulte ferramentas\nvenc13\README.txt e LICENSE (GPL v3).
+A compilação inclui ffnvcodec n13.0.19.0-3-g33a9ede.
+https://github.com/GyanD/codexffmpeg/releases/tag/8.1.1
+https://github.com/GyanD/codexffmpeg/releases/download/8.1.1/ffmpeg-8.1.1-essentials_build.7z
+SHA-256 da distribuição original
+23ad8969fbe701d44e6e7e2b97c5fae4a71224fc33a2560a9034e5110d029d15
+https://github.com/FFmpeg/FFmpeg/commit/239f2c733d
+https://github.com/FFmpeg/FFmpeg/archive/239f2c733d.tar.gz
+
+A lista de ficheiros fornecidos na pasta ferramentas e as suas somas de
+integridade estão em ferramentas\SHA256.txt. Os controladores de hardware
+pertencem ao equipamento do utilizador e não fazem parte deste pacote.
+
+Construção opcional de Lume.exe para Windows x64
+
+As ferramentas de construção são instaladas num ambiente temporário
+a partir dos wheels oficiais do PyPI em ferramentas\construcao. As somas
+SHA-256 e versões encontram-se em requirements-exe.txt. As licenças de cada
+distribuição acompanham os respetivos wheels. Os termos do PyInstaller,
+incluindo a exceção do carregador de arranque, estão em PyInstaller.txt.
+
+https://pypi.org/project/pyinstaller/6.22.3/
+https://pypi.org/project/pyinstaller-hooks-contrib/2026.11/
+https://pypi.org/project/altgraph/0.17.5/
+https://pypi.org/project/packaging/26.4/
+https://pypi.org/project/pefile/2024.8.26/
+https://pypi.org/project/pywin32-ctypes/0.2.3/
+https://pypi.org/project/setuptools/84.2.1/
+https://github.com/pyinstaller/pyinstaller/tree/v6.22.3
+https://pyinstaller.org/en/stable/runtime-information.html
+
+O executável reúne os componentes necessários para executar a aplicação.
+O ficheiro Lume.spec enumera os recursos. Os avisos dos componentes e as
+licenças fornecidas no projeto devem acompanhar a redistribuição, com
+acesso ao código-fonte correspondente de acordo com cada licença.
+
+Preparação do código-fonte
+
+O utilitário temporário 7zr 26.06 é obtido a partir da distribuição oficial
+do 7-Zip, verificado por SHA-256 e usado na extração das ferramentas.
+https://github.com/ip7z/7zip/releases/tag/26.06
+https://github.com/ip7z/7zip/tree/26.06
+
+Consulte THIRD_PARTY.md para localizar as versões do código-fonte,
+os detalhes sobre a distribuição e as referências dos fornecedores.

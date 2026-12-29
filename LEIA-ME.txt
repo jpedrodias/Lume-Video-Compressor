@@ -1,0 +1,240 @@
+﻿LUME    |    Compressor de vídeo para Windows    |    1.2.1
+
+QUAL É O MEU PACOTE?
+
+• Código do GitHub ou ZIP terminado em GitHub.zip
+  Extraia tudo para uma pasta local curta. Execute Obter_ferramentas.bat
+  uma vez com Internet. A preparação usa o Windows PowerShell, obtém os
+  pacotes necessários e verifica as somas SHA-256. Depois pode usar o
+  Lume ou construir o executável sem Internet. Não precisa de instalar
+  Python ou FFmpeg no computador.
+
+• ZIP terminado em Windows-x64.zip
+  As ferramentas já estão incluídas. Extraia tudo e abra Iniciar.bat.
+  Pode usar Testar.bat ou Construir_EXE.bat sem acesso à rede.
+
+• Lume.exe
+  Abra o ficheiro diretamente. O executável guarda as opções e o
+  histórico em %LOCALAPPDATA%\Lume\dados.
+
+Consulte README.pt-PT.md para começar e docs\PUBLICAR.md se pretender
+manter o repositório e publicar versões.
+
+CRIAR UM ÚNICO Lume.exe
+
+1. Extraia o ZIP completo para uma pasta local com permissão de escrita.
+   Se possível, use um caminho curto, por exemplo C:\Lume-1.2.1. Reserve
+   cerca de 2 GB livres para a construção, além do espaço da extração.
+2. Faça duplo clique em Construir_EXE.bat. Deixe a consola aberta até
+   aparecer «Concluído». Pode demorar alguns minutos. Não é preciso
+   executar Iniciar.bat antes, instalar Python ou ter acesso à Internet.
+3. Abra a pasta dist. O ficheiro Lume.exe pode ser copiado sozinho para
+   outro PC com Windows 10 22H2 ou 11 x64. Guarde o ZIP se quiser alterar
+   o código ou gerar uma nova versão.
+
+O processo cria um ambiente temporário independente da .venv do Lume.
+Inclui Python, Qt, FFprobe, FFplay e as duas versões do FFmpeg no próprio
+executável. O ficheiro é grande porque contém todos estes componentes.
+
+Antes de guardar o resultado, o processo abre o programa sem mostrar a
+janela, verifica as ferramentas e comprime um vídeo sintético com som
+usando o CPU. Os vídeos pessoais ficam de fora. Se o ensaio falhar, a
+cópia anterior de dist\Lume.exe mantém-se. Uma nova construção bem-sucedida
+substitui esse ficheiro. Feche-o antes de repetir o processo.
+
+Ao abrir Lume.exe, o programa extrai os componentes para uma pasta
+temporária e elimina-a ao terminar normalmente. A janela pode demorar
+alguns segundos a aparecer. As preferências, o histórico e os registos do
+executável ficam em %LOCALAPPDATA%\Lume\dados. Para abrir a pasta, carregue
+em Win + R e cole esse caminho. As cópias dos vídeos vão para o destino
+escolhido. Os controladores das gráficas continuam a pertencer ao PC.
+
+Se quiser manter as definições da versão Python, feche ambas as versões
+e copie opcoes.json e historico.sqlite da pasta dados do projeto para
+%LOCALAPPDATA%\Lume\dados. Faça uma cópia de segurança antes de substituir
+ficheiros existentes. Pode criar a pasta de destino se ainda não existir.
+
+Se a construção falhar, consulte a mensagem da consola. Confirme se
+extraiu todas as pastas, se há espaço livre e se consegue escrever no
+destino. O executável gerado localmente não tem assinatura digital.
+Para automatizar a construção na Linha de Comandos, use
+Construir_EXE.bat --sem-pausa e confirme o código de saída zero.
+
+EXECUTAR A VERSÃO PYTHON
+
+Pode continuar a abrir Iniciar.bat e a usar Testar.bat. Nesta modalidade
+os dados ficam em dados, ao lado de Iniciar.bat. As instruções de
+preparação da .venv no final deste guia aplicam-se à versão Python.
+
+ACELERAÇÃO POR HARDWARE
+
+• O modo automático tenta primeiro a GPU, incluindo no perfil de 90 %.
+• Em placas NVIDIA, se o FFmpeg principal pedir NVENC 13.1 e o controlador
+  indicar 13.0, o Lume volta a testar com o FFmpeg de compatibilidade
+  incluído em ferramentas\nvenc13. Cada codec tem de passar o seu próprio
+  teste. A opção aprovada é usada nos excertos e no vídeo completo.
+• Para confirmar a utilização, clique em «Testar GPU». Escolha a célula
+  NVIDIA de H.264 ou H.265. «Disponível · 13.0» significa que o modo
+  de compatibilidade funcionou. «Disponível» indica o FFmpeg principal.
+  Pode clicar em «Usar NVIDIA» se o codec definido na janela principal
+  estiver disponível para essa gráfica. Em «Histórico», o codificador
+  efetivamente usado aparece como h264_nvenc ou hevc_nvenc.
+• «Testar GPU» repete os testes sempre que é usado. «Copiar diagnóstico»
+  copia os detalhes técnicos da sondagem. Use esta opção se precisar de
+  comunicar uma falha. Não é feita qualquer transferência automática.
+• A aplicação não instala controladores nem altera as definições do PC.
+
+Se usou uma versão anterior do Lume em Python, extraia esta versão para uma nova pasta. Se quiser
+manter o histórico e as opções, feche ambas as versões e copie só a pasta
+dados da versão antiga para a nova antes do primeiro arranque. Não copie
+o ambiente .venv nem a pasta ferramentas.
+
+COMO COMEÇAR
+
+1. No Explorador de Ficheiros, clique com o botão direito no ZIP e escolha
+   «Extrair tudo». Use uma pasta local com permissão de escrita e um caminho
+   curto, por exemplo C:\Videos\Lume-1.2.1. Mantenha as subpastas juntas.
+2. Abra Iniciar.bat com um duplo clique. Na primeira utilização, o Lume
+   verifica os componentes, cria .venv e instala os pacotes locais. Aguarde
+   até aparecer a janela. Nas utilizações seguintes, abra o mesmo ficheiro.
+3. Arraste um vídeo para a janela ou use «Adicionar vídeos» ou «Pasta».
+4. Para tentar passar de 1 GB para cerca de 100 MB, mantenha o perfil
+   «Telemóvel · reduzir 90 %». Selecione um vídeo e clique em «Pré-visualizar».
+   Mova a linha central para comparar o mesmo instante. Pode reproduzir
+   ambos os excertos. A tecla Esc fecha a janela do reprodutor.
+5. Se o resultado for satisfatório, clique em «Comprimir». Todas as entradas
+   da lista serão processadas por ordem com as mesmas definições.
+
+A cópia fica na subpasta Comprimidos junto de cada original. Para escolher
+uma pasta comum, use «Alterar». A seta circular repõe a pasta predefinida.
+O botão de informação mostra o caminho e os detalhes de cada ficheiro.
+Os nomes terminam em _comprimido.mp4. Se um nome já existir, é acrescentado
+um número. O programa não elimina nem substitui os vídeos originais.
+
+O QUE VEM INCLUÍDO NO PACOTE AUTÓNOMO
+
+• Pacote para Windows 10 22H2 ou Windows 11 de 64 bits, em PC x64.
+• Inclui Python 3.13.17, pip, PySide6 Essentials, Shiboken6, FFmpeg,
+  FFprobe e FFplay. Não precisa de Python, de codecs nem de FFmpeg
+  instalados no PC. O arranque e o processamento funcionam sem Internet.
+• Reserve cerca de 1,5 GB para extrair e preparar a aplicação, mais o espaço
+  necessário para as cópias e os ficheiros temporários da conversão.
+• Pode usar apenas o processador. Para usar a gráfica, o computador tem
+  de dispor de hardware compatível e do respetivo controlador.
+• Não há instalação global nem alterações ao PATH do Windows.
+  Escolha uma pasta onde possa escrever. Evite executar a partir do ZIP,
+  de uma unidade de rede ou de uma pasta protegida como Program Files.
+
+COMO ESCOLHER O PERFIL
+
+Telemóvel · reduzir 90 %  |  H.264 até 1080p e 30 fps. Procura obter 10 %
+do tamanho original. O valor final depende das imagens e do áudio.
+Partilha · YouTube 720p   |  H.264 até 720p e 30 fps em qualidade visual.
+É uma aproximação local. Não utiliza o YouTube nem reproduz exatamente
+o processamento dessa plataforma.
+Equilibrado              |  H.264 até 1080p, sem limite adicional de fps.
+Inteligente              |  Compara três níveis de compressão usando um
+ou dois excertos. Para cada nível usa o pior resultado. Escolhe o menor
+tamanho de amostra com VMAF de pelo menos 93 ou, se o VMAF não estiver
+disponível, SSIM de pelo menos 0,97. Se nenhum nível atingir esse valor,
+escolhe a melhor pontuação. A comparação usa a resolução de saída e não
+mede a perda de detalhe que resulta da redução de resolução.
+Alta qualidade / Arquivo |  H.265 com resolução e cadência de origem.
+Máxima redução           |  H.265 até 720p e 30 fps, com mais compressão.
+Personalizado            |  Permite ajustar o perfil ao vídeo.
+
+Todos os perfis recodificam com perdas. Guarde os originais importantes.
+Se vir blocos ou pouco detalhe, reduza a percentagem, por exemplo de 90 %
+para 75 %, ou escolha «Alta qualidade». Para uma imagem muito movimentada,
+compare também o resultado com a cadência original.
+
+OBJETIVOS E GRÁFICA
+
+• Em «Redução em %» e «Tamanho em MB», o objetivo é aplicado a cada vídeo,
+  não à soma da lista. Um MB corresponde a 1 000 000 de bytes.
+  Em «Automático · preferir GPU», o Lume dá prioridade à aceleração por
+  hardware. Para obter um tamanho mais previsível em H.264 e H.265, escolha
+  «CPU · Processador» para usar duas passagens. AV1 e as gráficas usam
+  uma única passagem.
+  O tamanho final pode ficar acima ou abaixo do valor pedido.
+• Em «Qualidade visual», mova o controlo para a direita para manter mais
+  detalhe. O tamanho depende do vídeo. A escala numérica é uma referência
+  interna e não se compara diretamente entre codificadores.
+• «Testar GPU» codifica imagens de teste com NVIDIA NVENC, Intel Quick Sync
+  e AMD AMF. A disponibilidade depende do codec, do controlador e da geração
+  da gráfica. Em modo automático, a aplicação tenta essas tecnologias
+  por ordem. Em caso de falha de codificação na GPU,
+  repete o trabalho no CPU. O teste de 8 bits não garante suporte para HDR.
+• A pré-visualização usa até seis segundos da gravação. A estimativa de
+  tamanho e a indicação de tempo restante são aproximadas. As fases de
+  análise, de codificação e de verificação têm custos diferentes.
+
+FICHEIROS E COMPATIBILIDADE
+
+• O botão «Pasta» percorre as subpastas. Ignora a subpasta Comprimidos,
+  a pasta de destino selecionada e as entradas já adicionadas à lista.
+  A pré-visualização aplica-se à entrada selecionada. A compressão
+  aplica-se à lista completa. «Limpar» só retira as entradas da lista.
+• O Lume cria ficheiros MP4. H.264 é a opção mais compatível para partilha.
+  H.265 ou AV1 podem ficar mais pequenos. A reprodução externa depende do
+  equipamento do destinatário. O Lume inclui um reprodutor local.
+• A cópia inclui a primeira faixa de vídeo e a primeira faixa de áudio,
+  se existir, em AAC mono ou estéreo. Não inclui outras faixas, legendas,
+  capítulos ou os metadados dinâmicos Dolby Vision. A data de gravação é
+  copiada quando existe no campo creation_time. Procura-se manter também
+  a data de modificação. Não se preservam todos os metadados do telemóvel.
+• Respeita a orientação vertical e a horizontal. As dimensões são ajustadas
+  a valores pares. A resolução indicada é um limite. Não há ampliação.
+  Os fotogramas por segundo são limitados quando a média de origem excede
+  a opção pedida. Em gravações de cadência variável pode haver diferenças.
+• Em H.265 ou AV1, o modo HDR automático procura preservar PQ ou HLG
+  em 10 bits. H.264 ou a opção SDR convertem a imagem para SDR. Confira
+  as cores da cópia. O perfil 5 de Dolby Vision é recusado por precaução.
+  A imagem de comparação é apresentada em SDR.
+• A verificação normal confirma o formato, a duração, a orientação, o HDR
+  e a presença de áudio. «Verificar todo o vídeo e o áudio» também descodifica
+  a cópia completa antes de a guardar. Está ativa por predefinição.
+• «Guardar só se a cópia for menor» evita guardar uma cópia maior ou igual.
+  Os originais continuam a ocupar espaço. O relatório mostra a diferença
+  de tamanhos entre os originais e as cópias que foram guardadas.
+• Cancelar interrompe o vídeo atual e o restante lote. As cópias já
+  concluídas são mantidas. Uma falha num vídeo permite continuar a fila.
+• A aplicação guarda opções, caminhos, histórico e registos na pasta dados
+  da modalidade que está a usar.
+  «Histórico» permite exportar um CSV ou limpar os registos da tabela.
+  Os registos técnicos podem conter caminhos locais. Os excertos temporários
+  são removidos ao fechar a pré-visualização. Não se enviam vídeos para a rede.
+
+DIAGNÓSTICO DA VERSÃO PYTHON
+
+Execute Testar.bat para verificar a integridade dos componentes, testar a
+interface e converter vídeos sintéticos numa pasta temporária. Os seus
+vídeos pessoais não são usados. No Windows, o diagnóstico também
+testa a compressão com a NVIDIA se a sondagem for bem-sucedida.
+Os testes de simulação são identificados nos respetivos nomes. Não precisa
+de uma gráfica dedicada para passar o diagnóstico.
+
+Se a janela não abrir, consulte a mensagem da consola e, se existir,
+dados\arranque.log ou dados\lume.log. Um erro de instalação pode resultar
+de uma extração incompleta ou de um caminho demasiado longo. Extraia o ZIP
+novamente para uma pasta local curta. Para recriar só o ambiente, feche
+o Lume, mude o nome da subpasta .venv e volte a abrir Iniciar.bat.
+
+UTILIZAÇÃO COM VENV
+
+O Iniciar.bat faz a preparação. Se preferir fazê-la manualmente, abra a
+Linha de Comandos na pasta que contém este ficheiro e execute, por ordem,
+
+    ferramentas\python\python.exe -I -m venv .venv
+    .venv\Scripts\python.exe -I -m pip --isolated --disable-pip-version-check install --no-index -r requirements.txt
+    .venv\Scripts\python.exe -I -B lume.py
+
+Não é necessário ativar o ambiente. O requirements.txt seleciona os pacotes
+de ferramentas\wheels e verifica as respetivas somas SHA-256. Para criar
+o ambiente com o procedimento automático sem abrir a interface, execute
+
+    ferramentas\python\python.exe -I -B preparar.py --preparar
+
+O código está em lume.py, preparar.py e aplicacao. O diagnóstico está
+em testes. Os componentes de terceiros ficam em ferramentas. Consulte
+licencas\COMPONENTES.txt para obter informações sobre as versões e origens.

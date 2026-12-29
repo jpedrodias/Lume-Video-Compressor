@@ -1,0 +1,43 @@
+name: Bug report · Comunicar um erro
+description: Help reproduce a problem without sharing personal videos or paths.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Portuguese. Please remove private paths, names and media.
+        Pode escrever em português ou inglês. Omita nomes, caminhos privados e vídeos pessoais.
+  - type: input
+    id: version
+    attributes:
+      label: Lume version and Windows edition · Versão do Lume e do Windows
+      placeholder: Lume 1.2.1 / Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: launch
+    attributes:
+      label: How did you start Lume? · Como abriu o Lume?
+      options:
+        - Lume.exe
+        - Iniciar.bat
+        - Construir_EXE.bat
+        - Obter_ferramentas.bat
+        - Testar.bat
+        - Other / Outro
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected and actual result · Passos, resultado esperado e resultado obtido
+      description: Include profile, video format, resolution and device when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnosis
+    attributes:
+      label: Redacted diagnostic · Diagnóstico sem dados pessoais
+      description: For GPU errors you can use Testar GPU → Copiar diagnóstico.
+      render: text

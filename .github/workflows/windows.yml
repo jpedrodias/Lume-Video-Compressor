@@ -1,0 +1,108 @@
+name: Windows x64
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*.*.*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lume-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore and verify pinned Windows components
+        run: call Obter_ferramentas.bat --sem-pausa
+
+      - name: Check source inventory, versions and packaging
+        run: ferramentas\python\python.exe -I -B testes\repositorio.py
+
+      - name: Test the interface and synthetic video conversions
+        run: call Testar.bat --sem-pausa
+
+      - name: Build and smoke-test the standalone executable
+        run: call Construir_EXE.bat --sem-pausa
+
+      - name: Assemble offline ZIP, notices and checksums
+        run: ferramentas\python\python.exe -I -B scripts\distribuir.py --release
+
+      - name: Upload Windows downloads
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Lume-Windows-x64
+          path: |
+            dist/Lume.exe
+            dist/Lume-*-Windows-x64.zip
+            dist/Lume-*-Notices.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  draft:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download the tested files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Lume-Windows-x64
+          path: release
+          digest-mismatch: error
+
+      - name: Verify the tag and checksums
+        working-directory: release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s Lume.exe
+          test -s "Lume-${TAG#v}-Windows-x64.zip"
+          test -s "Lume-${TAG#v}-Notices.zip"
+          sha256sum --strict --check SHA256SUMS.txt
+
+      - name: Create a draft for maintainer review
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          url="$GITHUB_SERVER_URL/$GH_REPO/blob/$TAG"
+          cat > notes.md <<EOF
+          ## Lume $TAG · Windows x64
+
+          **English** · Download **Lume.exe** for the standalone app or **Lume-${TAG#v}-Windows-x64.zip** for the offline Python project. Extract the entire ZIP and run **Iniciar.bat**. The interface is in Portuguese. These builds are unsigned.
+
+          **Português** · Descarrega **Lume.exe** para usar a aplicação ou **Lume-${TAG#v}-Windows-x64.zip** para obter o projeto Python autónomo. Extrai o ZIP completo e abre **Iniciar.bat**. Os binários não têm assinatura digital.
+
+          [Changes / Alterações]($url/CHANGELOG.md) · [Instructions / Instruções]($url/README.pt-PT.md) · [Licences and corresponding source / Licenças e código-fonte]($url/THIRD_PARTY.md)
+
+          The Notices ZIP contains redistribution notices and build details. SHA256SUMS.txt covers the three downloads. GitHub's automatic source archives require the one-time setup described in the README.
+          EOF
+          gh release create "$TAG" --repo "$GH_REPO" --verify-tag --draft \
+            --title "Lume $TAG" --notes-file notes.md \
+            Lume.exe "Lume-${TAG#v}-Windows-x64.zip" "Lume-${TAG#v}-Notices.zip" SHA256SUMS.txt
