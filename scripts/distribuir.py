@@ -26,6 +26,7 @@ AGENTS.md CHANGELOG.md CONTRIBUTING.md LICENSE README.md README.pt-PT.md SECURIT
 LEIA-ME.txt Construir_EXE.bat Iniciar.bat Obter_ferramentas.bat Testar.bat
 Lume.ico Lume.spec construir.py lume.py preparar.py versao.txt requirements.txt requirements-exe.txt
 aplicacao/__init__.py aplicacao/aceleracao.py aplicacao/ambiente.py aplicacao/autoteste.py
+aplicacao/componentes.py aplicacao/preparacao.py
 aplicacao/dialogos.py aplicacao/janela.py aplicacao/media.py aplicacao/motor.py
 aplicacao/painel.py aplicacao/registo.py aplicacao/tarefas.py aplicacao/visual.py
 docs/PUBLICAR.md docs/images/lume.svg docs/images/start.png docs/images/queue.png
@@ -104,7 +105,7 @@ def release(output):
     with exe.open("rb") as f:
         if f.read(2) != b"MZ":
             raise ValueError("O executável do Windows é inválido.")
-    offline_package(output)
+    pack(output / SOURCE, FILES)
     names = [s for s in FILES if s.startswith("licencas/")]
     names += [
         "LICENSE",
@@ -119,7 +120,7 @@ def release(output):
         "requirements-exe.txt",
     ]
     pack(output / NOTICES, names)
-    assets = [exe, output / WINDOWS, output / NOTICES]
+    assets = [exe, output / SOURCE, output / NOTICES]
     lines = [f"{sha(asset)}  {asset.name}\n" for asset in assets]
     (output / "SHA256SUMS.txt").write_text(
         "".join(lines), encoding="ascii", newline="\n"
@@ -140,7 +141,7 @@ def main():
     mode.add_argument(
         "--release",
         action="store_true",
-        help="ZIP autónomo, avisos e somas do EXE e dos ZIP.",
+        help="ZIP de origem, avisos e somas do EXE e dos ZIP.",
     )
     args = parser.parse_args()
     version_check()

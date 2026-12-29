@@ -21,7 +21,7 @@ Keep the interface in European Portuguese. Keep both READMEs aligned. If you add
 
 - Tell us which Windows version, GPU and codecs you tested. Mark simulations and skipped checks.
 - Keep the CPU path functional. Never overwrite an original video. A cancelled job must leave completed copies intact.
-- Keep the desktop app offline. Downloads belong to the separate, explicit setup step.
+- Keep video processing offline. Allow downloads only after explicit consent in the tools dialog or during developer setup.
 - Check `git diff --cached --stat` for media, logs, local folders, credentials and downloaded tools. Do not attach real user videos or unredacted diagnostics.
 - Pin changed dependency versions and verify their provenance. Update the requirements, manifest, source references and test cases together.
 - Contribute only material you can share under the [project licence](LICENSE). Keep third-party notices intact.

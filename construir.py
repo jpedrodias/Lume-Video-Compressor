@@ -44,7 +44,12 @@ def testar(exe, work, env):
     settings["LOCALAPPDATA"] = str(clean)
     for name in ("TMP", "TEMP"):
         settings[name] = str(clean)
-    # O teste deve usar as ferramentas incluídas e não as que possam existir no PATH.
+    # Importação local verificada, sem rede e sem tocar no perfil real.
+    from aplicacao.componentes import Pacote
+    from aplicacao.motor import Runner
+
+    tools = clean / "Lume" / "ferramentas"
+    Pacote("ffmpeg", tools).instalar(BASE / "ferramentas", Runner(), lambda *_: None)
     if os.name == "nt":
         win = Path(os.environ["SystemRoot"])
         settings["PATH"] = os.pathsep.join(map(str, (win / "System32", win)))
@@ -128,7 +133,7 @@ def construir():
             env,
         )
         print(
-            "[4/5] A reunir o Lume, o Python, o Qt e as duas versões do FFmpeg. Pode demorar alguns minutos."
+            "[4/5] A reunir o Lume, o Python, o Qt e os manifestos de vídeo. Pode demorar alguns minutos."
         )
         run(
             [

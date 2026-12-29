@@ -8,7 +8,7 @@
   <a href="CHANGELOG.md">Novidades</a> · <a href="CONTRIBUTING.md">Contribuir</a>
 </p>
 
-O Lume cria cópias MP4 mais pequenas dos vídeos do telemóvel. Podes escolher o tamanho, comparar um excerto e comprimir uma pasta inteira. Os vídeos ficam no teu computador. A aplicação funciona sem Internet, sem conta, publicidade ou telemetria.
+O Lume cria cópias MP4 mais pequenas dos vídeos do telemóvel. Podes escolher o tamanho, comparar um excerto e comprimir uma pasta inteira. Os vídeos ficam no teu computador. Após a preparação, a aplicação funciona sem Internet, sem conta, publicidade ou telemetria.
 
 **Windows 10 22H2 ou 11 · x64 · Interface em português · CPU ou GPU**
 
@@ -23,8 +23,12 @@ Na página do repositório, abre **Releases** e escolhe a versão mais recente. 
 | O que pretendes | Como começar |
 | --- | --- |
 | Um só programa | Descarrega **`Lume.exe`** e abre-o numa pasta local. Dispensa a instalação de Python. |
-| Um pacote autónomo com o código editável e as ferramentas | Descarrega o ficheiro terminado em **`Windows-x64.zip`**, extrai tudo e abre `Iniciar.bat`. |
+| O projeto editável | Extrai o ficheiro terminado em **`GitHub.zip`** e segue as instruções para o código-fonte. |
 | O código do GitHub, incluindo a opção **Code → Download ZIP** | Extrai ou clona o projeto. Executa `Obter_ferramentas.bat` uma vez com Internet. Depois usa `Iniciar.bat`. |
+
+No primeiro arranque, **Descarregar e instalar** obtém o FFmpeg 9.1, FFprobe e FFplay do GitHub de Gyan e o extrator temporário 7zr (63,3 MB no total). **Usar pasta** importa uma cópia já extraída sem Internet. **Cancelar** fecha a preparação sem descarregar. O Lume verifica as somas SHA-256 em cada arranque e pede autorização para reparar ficheiros em falta ou danificados. As ferramentas ficam em `%LOCALAPPDATA%\Lume\ferramentas`.
+
+Se o controlador precisar de NVENC 13.0, o Lume pede autorização separada para obter o pacote opcional 8.1.1 (34,3 MB com o 7zr). Podes recusar e continuar com outro codificador. Consulta os [pacotes e origens](THIRD_PARTY.md).
 
 Os executáveis não têm assinatura digital. Podes comparar o SHA-256 do ficheiro descarregado com o valor indicado em `SHA256SUMS.txt` na mesma versão. O executável extrai os componentes para uma pasta temporária ao arrancar, pelo que a janela pode demorar alguns segundos a abrir. A aceleração gráfica usa o controlador instalado no computador.
 

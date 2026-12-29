@@ -49,6 +49,41 @@ def manifesto():
     return expected
 
 
+class RedirecionamentoHTTPS(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith("https://"):
+            raise ValueError("Redirecionamento sem HTTPS.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def transferir(spec, url, out, *, progresso=None, verificar=None, timeout=120):
+    """Escreve apenas num temporário do chamador. Confirma os bytes antes de os usar."""
+    if not url.startswith("https://"):
+        raise ValueError("Apenas se aceitam origens HTTPS.")
+    req = urllib.request.Request(url, headers={"User-Agent": "Lume-Setup/1.3.0"})
+    cliente = urllib.request.build_opener(RedirecionamentoHTTPS())
+    soma = hashlib.sha256()
+    total = 0
+    with cliente.open(req, timeout=timeout) as response:
+        if not response.url.startswith("https://"):
+            raise ValueError("Redirecionamento sem HTTPS.")
+        while True:
+            if verificar:
+                verificar()
+            bloco = response.read(128 * 1024)
+            if not bloco:
+                break
+            total += len(bloco)
+            if "size" in spec and total > spec["size"]:
+                raise ValueError("A transferência excedeu o tamanho previsto.")
+            out.write(bloco)
+            soma.update(bloco)
+            if progresso:
+                progresso(total)
+    if total != spec.get("size", total) or soma.hexdigest() != spec["sha256"]:
+        raise ValueError("O tamanho ou a soma SHA-256 do arquivo não corresponde ao previsto.")
+
+
 def obter(spec, target, offline=False):
     if target.is_file() and sha(target) == spec["sha256"]:
         return target
@@ -65,17 +100,11 @@ def obter(spec, target, offline=False):
         for attempt in range(3):
             temp = None
             try:
-                req = urllib.request.Request(
-                    url, headers={"User-Agent": "Lume-Setup/1.2.1"}
-                )
                 with tempfile.NamedTemporaryFile(
                     dir=target.parent, delete=False
                 ) as out:
                     temp = Path(out.name)
-                    with urllib.request.urlopen(req, timeout=120) as response:
-                        if not response.url.startswith("https://"):
-                            raise ValueError("Redirecionamento sem HTTPS.")
-                        shutil.copyfileobj(response, out, length=1024 * 1024)
+                    transferir(spec, url, out)
                 if sha(temp) != spec["sha256"]:
                     raise ValueError(
                         f"SHA-256 inesperado para {target.name}. Operação interrompida."

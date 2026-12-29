@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 
 from .aceleracao import Hardware, NV13
+from .ambiente import EMPACOTADO, ROOT
 from .media import Options, tool
 from .motor import Processor, Runner, probe
 
@@ -24,7 +25,17 @@ def verificar():
         if not (root / "dados" / "historico.sqlite").is_file():
             raise RuntimeError("Não foi possível iniciar o histórico local.")
         runner = Runner()
-        for exe in (tool("ffmpeg"), tool("ffprobe"), tool("ffplay"), NV13):
+        programas = [tool("ffmpeg"), tool("ffprobe"), tool("ffplay")]
+        if EMPACOTADO:
+            from .componentes import Pacote
+
+            if any((ROOT / "ferramentas" / g).exists() for g in ("ffmpeg", "nvenc13")):
+                raise RuntimeError("O executável contém ferramentas de vídeo.")
+            if Pacote("ffmpeg").pendentes():
+                raise RuntimeError("Instalação local incompleta. Abra o Lume para a preparar.")
+        else:
+            programas.append(NV13)
+        for exe in programas:
             raw, _ = runner.run([exe, "-version"], timeout=45, capture=True)
             if Path(exe).stem.encode().lower() not in raw.lower():
                 raise RuntimeError(f"Falhou a verificação de {exe}.")

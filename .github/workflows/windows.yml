@@ -39,7 +39,7 @@ jobs:
       - name: Build and smoke-test the standalone executable
         run: call Construir_EXE.bat --sem-pausa
 
-      - name: Assemble offline ZIP, notices and checksums
+      - name: Assemble source ZIP, notices and checksums
         run: ferramentas\python\python.exe -I -B scripts\distribuir.py --release
 
       - name: Upload Windows downloads
@@ -49,7 +49,7 @@ jobs:
           name: Lume-Windows-x64
           path: |
             dist/Lume.exe
-            dist/Lume-*-Windows-x64.zip
+            dist/Lume-*-GitHub.zip
             dist/Lume-*-Notices.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test -s Lume.exe
-          test -s "Lume-${TAG#v}-Windows-x64.zip"
+          test -s "Lume-${TAG#v}-GitHub.zip"
           test -s "Lume-${TAG#v}-Notices.zip"
           sha256sum --strict --check SHA256SUMS.txt
 
@@ -95,14 +95,14 @@ jobs:
           cat > notes.md <<EOF
           ## Lume $TAG · Windows x64
 
-          **English** · Download **Lume.exe** for the standalone app or **Lume-${TAG#v}-Windows-x64.zip** for the offline Python project. Extract the entire ZIP and run **Iniciar.bat**. The interface is in Portuguese. These builds are unsigned.
+          **English** · Run **Lume.exe** and approve the video tools download or import a verified local folder. The app works offline after setup. The interface is in Portuguese. These builds are unsigned.
 
-          **Português** · Descarrega **Lume.exe** para usar a aplicação ou **Lume-${TAG#v}-Windows-x64.zip** para obter o projeto Python autónomo. Extrai o ZIP completo e abre **Iniciar.bat**. Os binários não têm assinatura digital.
+          **Português** · Abre **Lume.exe** e autoriza a transferência das ferramentas de vídeo ou escolhe uma pasta local. Depois podes usar o Lume sem Internet. Os binários não têm assinatura digital.
 
           [Changes / Alterações]($url/CHANGELOG.md) · [Instructions / Instruções]($url/README.pt-PT.md) · [Licences and corresponding source / Licenças e código-fonte]($url/THIRD_PARTY.md)
 
-          The Notices ZIP contains redistribution notices and build details. SHA256SUMS.txt covers the three downloads. GitHub's automatic source archives require the one-time setup described in the README.
+          The Notices ZIP contains redistribution notices and build details. SHA256SUMS.txt covers the three downloads. All source archives require the one-time setup described in the README.
           EOF
           gh release create "$TAG" --repo "$GH_REPO" --verify-tag --draft \
             --title "Lume $TAG" --notes-file notes.md \
-            Lume.exe "Lume-${TAG#v}-Windows-x64.zip" "Lume-${TAG#v}-Notices.zip" SHA256SUMS.txt
+            Lume.exe "Lume-${TAG#v}-GitHub.zip" "Lume-${TAG#v}-Notices.zip" SHA256SUMS.txt

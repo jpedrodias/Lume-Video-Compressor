@@ -8,7 +8,7 @@
   <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-Lume turns phone recordings into smaller MP4 files on your Windows PC. Pick a size, compare a short preview, then compress a whole folder. Videos stay on your computer. The app works offline, with no account, ads or telemetry.
+Lume turns phone recordings into smaller MP4 files on your Windows PC. Pick a size, compare a short preview, then compress a whole folder. Videos stay on your computer. After setup the app works offline, with no account, ads or telemetry.
 
 **Windows 10 22H2 / 11 · x64 · Portuguese interface · CPU or GPU**
 
@@ -23,8 +23,12 @@ Open **Releases** on the repository page and choose the latest published Windows
 | What you want | What to use |
 | --- | --- |
 | A single app | Download **`Lume.exe`**. Run it from a local folder. No Python installation is needed. |
-| An offline copy with editable source and tools | Download the **`Windows-x64.zip`** asset, extract everything, then double-click `Iniciar.bat`. |
+| An editable project | Extract the **`GitHub.zip`** release asset and follow the source instructions below. |
 | The GitHub source tree, including **Code → Download ZIP** | Extract or clone it. Run `Obter_ferramentas.bat` once with Internet access, then `Iniciar.bat`. |
+
+On first launch, **Descarregar e instalar** downloads FFmpeg 9.1, FFprobe and FFplay from Gyan's GitHub release and a temporary 7zr extractor (63.3 MB total). **Usar pasta** imports an extracted copy instead. **Cancelar** closes setup without downloading. Lume checks SHA-256 hashes at startup and prompts for repairs when necessary. The tools stay in `%LOCALAPPDATA%\Lume\ferramentas`.
+
+If a driver needs NVENC 13.0 compatibility, Lume asks separately before downloading the optional 8.1.1 package (34.3 MB including 7zr). You can decline and use another encoder. See [pinned packages and sources](THIRD_PARTY.md).
 
 Builds are unsigned. You can compare the SHA-256 of your download with `SHA256SUMS.txt` in the same release. The single-file app unpacks its components temporarily at startup, which can take a few seconds. The GPU uses the driver already on your PC.
 

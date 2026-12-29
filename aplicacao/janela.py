@@ -5,7 +5,7 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtCore import QMetaObject, Q_RETURN_ARG, QSize, Qt, QTimer, Slot
 from PySide6.QtGui import QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from .dialogos import ask, compare, open_dir, show_history, show_hw, show_text
-from .ambiente import VERSAO
+from .ambiente import EMPACOTADO, VERSAO
 from .media import EXTENSIONS, MediaError, clock, human
 from .motor import Hardware, player
 from .painel import Settings
@@ -100,7 +100,8 @@ class MainWindow(QMainWindow):
         saved = self.archive.preferences()
         self.destination = saved.get("destination", "")
         self.rows = {}
-        self.hw, self.task = Hardware(), None
+        self.hw = Hardware(self.pedir_nv13 if EMPACOTADO else None)
+        self.task = None
         self.pending_close = False
         self.preview_tmp = None
         self.players = []
@@ -245,6 +246,20 @@ class MainWindow(QMainWindow):
             s.activated.connect(action)
             self.shortcuts.append(s)
         self.refresh()
+
+    def pedir_nv13(self):
+        # A sondagem corre em Task. A confirmação e o diálogo pertencem à janela.
+        return QMetaObject.invokeMethod(
+            self, "preparar_nv13", Qt.BlockingQueuedConnection, Q_RETURN_ARG(bool)
+        )
+
+    @Slot(result=bool)
+    def preparar_nv13(self):
+        from .preparacao import preparar_ferramentas
+
+        if not self.task or self.task.runner.stopped.is_set() or self.pending_close:
+            return False
+        return preparar_ferramentas("nvenc13", self)
 
     def prefs(self):
         return replace(self.options.options(), destination=self.destination)

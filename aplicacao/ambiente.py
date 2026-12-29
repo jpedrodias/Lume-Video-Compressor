@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-VERSAO = "1.2.1"
+VERSAO = "1.3.0"
 EMPACOTADO = bool(getattr(sys, "frozen", False))
 # A pasta dos recursos de uma aplicação empacotada desaparece ao sair.
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
@@ -22,3 +22,4 @@ def pasta_dados(raiz, empacotado, local):
 
 
 DATA = pasta_dados(ROOT, EMPACOTADO, os.environ.get("LOCALAPPDATA"))
+FERRAMENTAS = DATA.parent / "ferramentas"

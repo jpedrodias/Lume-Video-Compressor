@@ -1,5 +1,17 @@
 # Changelog · Histórico de versões
 
+## 1.3.0 · Preparação das ferramentas / Video tool setup
+
+**Português**
+
+- O executável pede autorização para obter o FFmpeg e permite importar uma pasta local. Verifica os ficheiros por SHA-256 e permite reparar instalações incompletas.
+- A compatibilidade com NVENC 13.0 é opcional. O EXE e os ZIP da Release deixam de incluir ferramentas de vídeo. O ZIP de código-fonte substitui o ZIP autónomo na publicação.
+
+**English**
+
+- The executable asks before downloading FFmpeg, supports offline folder import, verifies SHA-256 hashes and offers repairs for incomplete installations.
+- NVENC 13.0 compatibility is optional. The executable and release archives exclude video tools. Releases now include the source ZIP in place of the offline bundle.
+
 ## 1.2.1 · GitHub edition
 
 **English**

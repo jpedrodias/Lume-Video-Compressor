@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from .ambiente import EMPACOTADO, ROOT
+from .ambiente import EMPACOTADO, FERRAMENTAS
 
-TOOLS = ROOT / "ferramentas" / "ffmpeg"
+TOOLS = FERRAMENTAS / "ffmpeg"
 EXTENSIONS = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".3gp", ".mts", ".m2ts", ".mpg", ".mpeg"}
 CODECS = {"h264": "H.264 / AVC", "hevc": "H.265 / HEVC", "av1": "AV1"}
 SOFTWARE = {"h264": "libx264", "hevc": "libx265", "av1": "libsvtav1"}

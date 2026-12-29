@@ -124,12 +124,14 @@ def probe_args(binary, codec, device, ten):
 class Hardware:
     """Guarda apenas o binário aprovado para a combinação concreta de GPU, codec e cor."""
 
-    def __init__(self):
+    def __init__(self, preparar_nv13=None):
+        self.preparar_nv13 = preparar_nv13
         self.reset()
 
     def reset(self):
         self.results = {}
         self.versions = None
+        self.nv13_pronto = None
 
     def _probe(self, codec, device, ten, runner):
         normal = tool("ffmpeg")
@@ -142,6 +144,13 @@ class Hardware:
             version = self.versions if device == "nvenc" else None
             if compat:
                 if not version or version[1] < (13, 0):
+                    break
+                if self.preparar_nv13 and self.nv13_pronto is None:
+                    self.nv13_pronto = self.preparar_nv13()
+                    runner.check()
+                if self.nv13_pronto is False:
+                    last_error = "O pacote de compatibilidade NVENC 13.0 não foi instalado."
+                    attempts.append(last_error)
                     break
                 if not NV13.is_file():
                     last_error = "Falta ferramentas/nvenc13/ffmpeg.exe. Extraia novamente o ZIP completo."

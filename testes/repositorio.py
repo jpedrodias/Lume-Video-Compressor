@@ -175,6 +175,27 @@ class RepositoryTests(unittest.TestCase):
                 dist.pack(dest, ["LICENSE"], expected={"LICENSE": "0" * 64})
             self.assertEqual(dest.read_bytes(), b"previous")
 
+    def test_release_sem_ferramentas(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out / "Lume.exe").write_bytes(b"MZteste")
+            with patch.object(dist, "pack") as pack, patch.object(dist, "sha", return_value="0" * 64):
+                dist.release(out)
+            self.assertEqual(pack.call_args_list[0].args, (out / dist.SOURCE, dist.FILES))
+            self.assertTrue(all(not n.endswith((".dll", ".exe", ".whl", ".7z"))
+                                for n in pack.call_args_list[1].args[1]))
+
+    def test_manifesto_de_arranque(self):
+        plan = json.loads(deps.LOCK.read_text(encoding="utf-8"))
+        for nome in ("seven", "ffmpeg", "nvenc13"):
+            self.assertGreater(plan[nome]["size"], 0)
+            self.assertTrue(plan[nome]["url"].startswith("https://github.com/"))
+        fluxo = (ROOT / ".github/workflows/windows.yml").read_text(encoding="utf-8")
+        self.assertIn("dist/Lume-*-GitHub.zip", fluxo)
+        self.assertNotIn("-Windows-x64.zip", fluxo)
+        self.assertIn("aplicacao/componentes.py", dist.FILES)
+        self.assertIn("aplicacao/preparacao.py", dist.FILES)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

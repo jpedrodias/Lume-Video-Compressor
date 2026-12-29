@@ -4,15 +4,18 @@
     "sha256": "dce409744b088f94c6e37ba41f8100c384c27e029e843237364c602d30d475e5"
   },
   "seven": {
+    "size": 600064,
     "url": "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe",
     "sha256": "e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc"
   },
   "ffmpeg": {
+    "size": 62725208,
     "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build-shared.7z",
     "mirror": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-full_build-shared.7z",
     "sha256": "6bc6f09cd4379ed914489728044c1e0115861a9d47f7a1c07d71b8bec02708d7"
   },
   "nvenc13": {
+    "size": 33664824,
     "url": "https://github.com/GyanD/codexffmpeg/releases/download/8.1.1/ffmpeg-8.1.1-essentials_build.7z",
     "mirror": "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-8.1.1-essentials_build.7z",
     "sha256": "23ad8969fbe701d44e6e7e2b97c5fae4a71224fc33a2560a9034e5110d029d15"

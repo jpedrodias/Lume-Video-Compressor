@@ -1,4 +1,4 @@
-﻿LUME    |    Compressor de vídeo para Windows    |    1.2.1
+﻿LUME    |    Compressor de vídeo para Windows    |    1.3.0
 
 QUAL É O MEU PACOTE?
 
@@ -9,11 +9,19 @@ QUAL É O MEU PACOTE?
   Lume ou construir o executável sem Internet. Não precisa de instalar
   Python ou FFmpeg no computador.
 
-• ZIP terminado em Windows-x64.zip
+• ZIP local terminado em Windows-x64.zip (apenas para desenvolvimento)
   As ferramentas já estão incluídas. Extraia tudo e abra Iniciar.bat.
   Pode usar Testar.bat ou Construir_EXE.bat sem acesso à rede.
 
-• Lume.exe
+  Abra o ficheiro. Se faltarem ferramentas, escolha «Descarregar e
+  instalar» para obter o FFmpeg 9.1, FFprobe, FFplay e o extrator 7zr
+  diretamente dos fornecedores no GitHub (63,3 MB no total). Pode cancelar.
+  Sem Internet, use «Usar pasta» e selecione a pasta extraída de
+  ffmpeg-9.1-full_build-shared.7z com bin, LICENSE e README.txt, ou uma
+  pasta ffmpeg de outra instalação verificada. Consulte THIRD_PARTY.md.
+  Os ficheiros são verificados por SHA-256. Se algo faltar ou estiver
+  danificado, pode repetir a instalação. Os vídeos nunca são enviados.
+  As ferramentas ficam em %LOCALAPPDATA%\Lume\ferramentas e o
   Abra o ficheiro diretamente. O executável guarda as opções e o
   histórico em %LOCALAPPDATA%\Lume\dados.
 
@@ -23,7 +31,7 @@ manter o repositório e publicar versões.
 CRIAR UM ÚNICO Lume.exe
 
 1. Extraia o ZIP completo para uma pasta local com permissão de escrita.
-   Se possível, use um caminho curto, por exemplo C:\Lume-1.2.1. Reserve
+   Se possível, use um caminho curto, por exemplo C:\Lume-1.3.0. Reserve
    cerca de 2 GB livres para a construção, além do espaço da extração.
 2. Faça duplo clique em Construir_EXE.bat. Deixe a consola aberta até
    aparecer «Concluído». Pode demorar alguns minutos. Não é preciso
@@ -33,8 +41,8 @@ CRIAR UM ÚNICO Lume.exe
    o código ou gerar uma nova versão.
 
 O processo cria um ambiente temporário independente da .venv do Lume.
-Inclui Python, Qt, FFprobe, FFplay e as duas versões do FFmpeg no próprio
-executável. O ficheiro é grande porque contém todos estes componentes.
+O executável inclui Python, Qt e os manifestos. As ferramentas de vídeo
+são instaladas à parte. Depois, pode trabalhar sem Internet.
 
 Antes de guardar o resultado, o processo abre o programa sem mostrar a
 janela, verifica as ferramentas e comprime um vídeo sintético com som
@@ -70,9 +78,9 @@ ACELERAÇÃO POR HARDWARE
 
 • O modo automático tenta primeiro a GPU, incluindo no perfil de 90 %.
 • Em placas NVIDIA, se o FFmpeg principal pedir NVENC 13.1 e o controlador
-  indicar 13.0, o Lume volta a testar com o FFmpeg de compatibilidade
-  incluído em ferramentas\nvenc13. Cada codec tem de passar o seu próprio
-  teste. A opção aprovada é usada nos excertos e no vídeo completo.
+  indicar 13.0, o EXE pede autorização para obter o FFmpeg 8.1.1
+  (34,3 MB com o 7zr). Também pode importar ffmpeg-8.1.1-essentials_build
+  já extraído ou continuar com outro codificador. Cada codec é testado.
 • Para confirmar a utilização, clique em «Testar GPU». Escolha a célula
   NVIDIA de H.264 ou H.265. «Disponível · 13.0» significa que o modo
   de compatibilidade funcionou. «Disponível» indica o FFmpeg principal.
@@ -91,9 +99,12 @@ o ambiente .venv nem a pasta ferramentas.
 
 COMO COMEÇAR
 
+Se abriu o EXE e preparou as ferramentas, avance para o passo 3.
+Para o ZIP do GitHub, execute Obter_ferramentas.bat após extrair a pasta.
+
 1. No Explorador de Ficheiros, clique com o botão direito no ZIP e escolha
    «Extrair tudo». Use uma pasta local com permissão de escrita e um caminho
-   curto, por exemplo C:\Videos\Lume-1.2.1. Mantenha as subpastas juntas.
+   curto, por exemplo C:\Videos\Lume-1.3.0. Mantenha as subpastas juntas.
 2. Abra Iniciar.bat com um duplo clique. Na primeira utilização, o Lume
    verifica os componentes, cria .venv e instala os pacotes locais. Aguarde
    até aparecer a janela. Nas utilizações seguintes, abra o mesmo ficheiro.
@@ -114,9 +125,9 @@ um número. O programa não elimina nem substitui os vídeos originais.
 O QUE VEM INCLUÍDO NO PACOTE AUTÓNOMO
 
 • Pacote para Windows 10 22H2 ou Windows 11 de 64 bits, em PC x64.
-• Inclui Python 3.13.17, pip, PySide6 Essentials, Shiboken6, FFmpeg,
+• O projeto preparado inclui Python 3.13.17, pip, PySide6, Shiboken6, FFmpeg,
   FFprobe e FFplay. Não precisa de Python, de codecs nem de FFmpeg
-  instalados no PC. O arranque e o processamento funcionam sem Internet.
+  instalados no PC. Depois da preparação, pode trabalhar sem Internet.
 • Reserve cerca de 1,5 GB para extrair e preparar a aplicação, mais o espaço
   necessário para as cópias e os ficheiros temporários da conversão.
 • Pode usar apenas o processador. Para usar a gráfica, o computador tem

@@ -1,31 +1,31 @@
-# Lume 1.2.1 • Guia para reconstruir o compressor de vídeo
+# Lume 1.3.0 • Guia para reconstruir o compressor de vídeo
 
-Este guia destina-se a uma IA ou a uma pessoa que receba o projeto sem a conversa original. Aplica-se a toda a pasta onde se encontra este ficheiro. O repositório contém apenas os ficheiros de origem. A distribuição para Windows x64 inclui o executável e um ZIP autónomo, com Python, ferramentas, licenças, testes e instruções em português de Portugal. Para criar um único `Lume.exe` a partir do projeto, consulta diretamente a secção 9.
+O guia aplica-se a todo o projeto. O repositório contém apenas os ficheiros de origem. A distribuição pública para Windows x64 inclui o executável, o ZIP de origem, os avisos e as somas. Para construir o Lume.exe consulta a secção 9.
 
 ## 1. Escolher o ponto de partida
 
 - **Se recebeste o código do GitHub**, executa `Obter_ferramentas.bat` uma vez com Internet. Corre `Testar.bat` antes de editar. O ficheiro `scripts/dependencias.json` fixa as origens e os hashes. Os 610 componentes obtidos localmente não entram no Git.
 - **Se recebeste o ZIP completo**, extrai-o para uma pasta local com permissão de escrita. Lê `LEIA-ME.txt`, corre `Testar.bat` e regista os resultados antes de alterar código. Reutiliza as ferramentas verificadas. Para alterações à aplicação, segue as secções 4 a 10.
-- **Se recebeste apenas este guia**, cria uma pasta `Lume-1.2.1`, guarda nela este `AGENTS.md` e segue as secções pela ordem indicada. Constrói primeiro uma conversão funcional em CPU. Acrescenta depois a aceleração, a interface e os testes. Só precisas de Internet para obter os componentes na máquina de preparação.
+- **Se recebeste apenas este guia**, cria uma pasta `Lume-1.3.0`, guarda nela este `AGENTS.md` e segue as secções pela ordem indicada. Constrói primeiro uma conversão funcional em CPU. Acrescenta depois a aceleração, a interface e os testes. Só precisas de Internet para obter os componentes na máquina de preparação.
 
 O Lume reduz vídeos de telemóvel localmente e cria cópias MP4. A experiência de referência é arrastar um vídeo, comparar um excerto e comprimir. O perfil inicial tenta reduzir 90 % do tamanho de cada vídeo. Um ficheiro de 1 000 MB terá como objetivo 100 MB. A compressão tem perdas e o tamanho final pode variar. O perfil de partilha aproxima um formato comum do YouTube. Todo o processamento decorre no computador.
 
 **Regras a preservar**
 
 - O original e as cópias anteriores ficam intactos, incluindo em caso de falha ou cancelamento.
-- A aplicação deve funcionar sem rede, privilégios de administrador, Python global, FFmpeg no `PATH` ou instalação de codecs. A GPU é opcional e requer o controlador do equipamento. Nunca instales controladores pela aplicação.
+- O processamento funciona sem rede depois da preparação, sem administrador, Python global, FFmpeg no `PATH` ou instalação de codecs. O executável só pode iniciar uma transferência de ferramentas após consentimento explícito. Disponibiliza importação local. Nunca instales controladores.
 - O destino é Windows 10 22H2 ou Windows 11 x64. Reserva cerca de 1,5 GB para extração e preparação, além do espaço das conversões. Testa caminhos com espaços, acentos e `&`.
 - Guarda preferências, histórico e diagnósticos apenas na pasta `dados/` correspondente ao modo de execução da secção 9. Não distribuas vídeos, caminhos pessoais, registos ou ambientes virtuais.
 
 ## 2. Reunir as ferramentas
 
-A opção automática para Windows é `Obter_ferramentas.bat`. O arranque usa o Windows PowerShell para ler o manifesto, verificar o pacote NuGet e extrair uma cópia temporária do Python. O script `scripts/dependencias.py` usa esse intérprete e o [7zr 26.06](https://github.com/ip7z/7zip/releases/tag/26.06) verificado para extrair os arquivos. No fim, confirma os hashes individuais e instala apenas os ficheiros declarados em `ferramentas/SHA256.txt`. O 7zr sai da pasta temporária com os restantes arquivos de transferência. A aplicação gráfica não desencadeia transferências.
+Na versão de desenvolvimento, `Obter_ferramentas.bat` prepara os 610 ficheiros. O PowerShell verifica o Python NuGet e `scripts/dependencias.py` verifica arquivos e componentes. O EXE reutiliza a transferência HTTPS com SHA-256 e o manifesto para instalar apenas as ferramentas de vídeo. O extrator 7zr 26.06 é temporário.
 
 Se tiveres Python 3.13 disponível na máquina de desenvolvimento, podes preparar os mesmos componentes com `python -I -B scripts/dependencias.py --cache cache` e repetir a partir dos mesmos arquivos com `python -I -B scripts/dependencias.py --cache cache --offline`. Para testar o processo fora do Windows, usa 7zr ou 7z local. O destino do utilizador final continua a ser Windows x64.
 
 ### Reconstrução manual e auditoria
 
-Os caminhos seguintes são relativos à pasta deste guia. Os comandos de Windows usam `cmd.exe` nessa pasta. Mantém as versões abaixo para reproduzir a 1.2.1. Compara o SHA-256 de cada arquivo original antes de o extrair, por exemplo com `certutil -hashfile python.3.13.17.nupkg SHA256`. Se houver divergência, verifica a origem antes de continuar.
+Os caminhos seguintes são relativos à pasta deste guia. Os comandos de Windows usam `cmd.exe` nessa pasta. Mantém as versões abaixo para reproduzir a 1.3.0. Compara o SHA-256 de cada arquivo original antes de o extrair, por exemplo com `certutil -hashfile python.3.13.17.nupkg SHA256`. Se houver divergência, verifica a origem antes de continuar.
 
 | Componente e origem | O que colocar no projeto | SHA-256 do arquivo de origem |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ pyinstaller==6.22.3 --hash=sha256:500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d7
 
 ### Criar o manifesto numa reconstrução de raiz
 
-Na primeira construção, depois de verificar os pacotes, guarda este bloco como `manifesto.py` na raiz. Executa `ferramentas\python\python.exe -I -B manifesto.py`. Usa uma árvore limpa, com apenas os componentes previstos em `ferramentas/`. Na versão 1.2.1 são 610 ficheiros além do próprio manifesto.
+Na primeira construção, depois de verificar os pacotes, guarda este bloco como `manifesto.py` na raiz. Executa `ferramentas\python\python.exe -I -B manifesto.py`. Usa uma árvore limpa, com apenas os componentes previstos em `ferramentas/`. Na versão 1.3.0 são 610 ficheiros além do próprio manifesto.
 
 ```python
 from hashlib import file_digest
@@ -127,7 +127,7 @@ Cria o pacote `aplicacao/` com `__init__.py`. Mantém os cálculos de vídeo ind
 
 ### Leitura e cálculo em `aplicacao/media.py`
 
-- Centraliza os caminhos em `tool(nome)`. Em Windows resolve sempre o executável em `ferramentas/ffmpeg/` a partir da raiz. Se faltar, identifica o ficheiro em falta. A única alternativa é a da secção 5.
+- Centraliza os caminhos em `tool(nome)`. Em Windows resolve sempre o executável em `ferramentas/ffmpeg/` a partir da raiz de ferramentas do modo de execução. Se faltar, identifica o ficheiro em falta. A única alternativa é a da secção 5.
 - Cria duas estruturas imutáveis. `Media` descreve o ficheiro analisado. `Options` guarda uma configuração completa para o lote. Implementa `target`, `rates`, `geometry`, `keep_hdr`, `filters` e `encode_args` como cálculos testáveis.
 - Obtém JSON com `ffprobe -v error -protocol_whitelist file -show_streams -show_format -of json` e o caminho como último argumento. Escolhe a primeira faixa de vídeo que não seja uma capa e a primeira de áudio, se existir. Lê o índice do vídeo, duração, resolução, rotação, proporção do píxel, fps, transferência de cor, perfil Dolby Vision, canais e `creation_time`. Guarda o tamanho e `mtime_ns` do original.
 - Rejeita duração inválida e Dolby Vision de perfil 5. Considera a rotação de 90° ou 270° ao calcular a geometria. Corrige a proporção dos píxeis, limita os lados curto e longo a `L` e `L × 16/9` quando existir limite, mantém a proporção e arredonda para dimensões pares sem ampliar. Aplica `setsar=1`. Limita os fps apenas se os de origem excederem o valor pedido.
@@ -217,7 +217,7 @@ Executa o diagnóstico completo pelo `Testar.bat` ou, para obter um código de s
 ferramentas\python\python.exe -I -B preparar.py --testar
 ```
 
-A versão de referência tem 21 testes da aplicação em `testes/testar.py` e oito verificações adicionais do repositório em `testes/repositorio.py`. Se reconstruíres a aplicação, cobre pelo menos estes cenários.
+A versão de referência tem 28 testes da aplicação em `testes/testar.py` e dez verificações adicionais do repositório em `testes/repositorio.py`. Se reconstruíres a aplicação, cobre pelo menos estes cenários.
 
 | Cenário | Resultado a demonstrar |
 | --- | --- |
@@ -234,7 +234,7 @@ Se faltar uma GPU física, identifica os testes simulados e indica o que ficou p
 
 ## 9. Construir um único executável para Windows
 
-Se acabaste de clonar o repositório, executa primeiro `Obter_ferramentas.bat`. O ZIP autónomo já traz as ferramentas.
+Se acabaste de clonar o repositório, executa primeiro `Obter_ferramentas.bat`. O ZIP local de desenvolvimento já traz as ferramentas.
 
 O ZIP completo continua a ser o projeto editável. `Construir_EXE.bat` gera o ficheiro que se pode copiar sozinho para outro computador. Pode ser executado logo após a extração do pacote autónomo. O comando para automatizar esta tarefa a partir de outro ficheiro de comandos é `call Construir_EXE.bat --sem-pausa`. Verifica o código de saída antes de usar `dist\Lume.exe`.
 
@@ -242,17 +242,18 @@ O ZIP completo continua a ser o projeto editável. `Construir_EXE.bat` gera o fi
 
 1. Fecha a cópia anterior de `dist\Lume.exe`. Executa `Construir_EXE.bat` em Windows x64, de preferência numa pasta local curta com cerca de 2 GB disponíveis. O processo usa o Python fornecido e os pacotes locais.
 2. Aguarda a passagem pelas cinco fases de `construir.py`. O programa confirma as somas, cria um ambiente descartável, instala as dependências, gera o executável e testa-o. O registo da consola distingue uma falha de instalação de uma falha do teste final.
-3. Copia apenas `dist\Lume.exe` para uma pasta vazia. Abre-o sem Internet e comprime um pequeno vídeo com áudio. Fecha, volta a abrir e confirma a persistência do histórico. Faz a sondagem de GPU separadamente porque o teste de construção usa o CPU.
+3. Testa o EXE com um perfil vazio. Cancela antes da transferência. Volta a abrir e instala ou importa os componentes locais. Desliga a rede, comprime um vídeo com áudio e confirma o histórico no arranque seguinte. Testa a GPU separadamente.
 
 ### Se estás a recriar o projeto
 
 - Prepara `Construir_EXE.bat` com a mesma lógica de diretório, aspas, fins de linha e tratamento de erros de `Iniciar.bat`. Invoca `".\ferramentas\python\python.exe" -I -B -u ".\construir.py"`. Mantém a consola aberta no fim, exceto quando for pedido `--sem-pausa`.
 - Em `construir.py`, usa `preparar.check_files()` e um `TemporaryDirectory` dentro da pasta do projeto. Cria o ambiente temporário com `sys.executable -I -B -m venv` e instala ambos os ficheiros de requisitos com o Python desse ambiente, `--isolated`, `--no-index`, `--only-binary=:all:` e `--require-hashes`. Isola as variáveis de Python, Qt e pip e dirige `PYINSTALLER_CONFIG_DIR` para o diretório de trabalho.
 - Executa `python -I -B -m PyInstaller --noconfirm --clean --distpath saida --workpath objetos Lume.spec` usando caminhos absolutos para o intérprete temporário, as duas subpastas temporárias e a especificação.
-- Em `Lume.spec`, analisa `lume.py` com `Analysis`. Acrescenta depois as ferramentas de `ferramentas/ffmpeg/` e `ferramentas/nvenc13/` que constam do manifesto. Mantém os caminhos relativos e as DLL ao lado dos executáveis. Usa `BINARY` para EXE e DLL e `DATA` para avisos e licenças. Inclui os termos de Python, Qt, FFmpeg e PyInstaller. Usa `PYZ` e passa scripts, binários e dados diretamente a `EXE` com `name="Lume"`, `console=False`, `upx=False` e `exclude_binaries=False`. Omite `COLLECT`. Não incorpores as pastas de ferramentas de construção, os ambientes virtuais, os testes de desenvolvimento ou os dados pessoais.
+- Em `Lume.spec` inclui `scripts/dependencias.json`, `ferramentas/SHA256.txt`, Python, Qt e licenças. Exclui 7zr e os binários de vídeo. Usa PYZ e EXE sem COLLECT, com console e upx desativados. O manifesto e o plano são recursos imutáveis do executável.
 - Usa o símbolo SVG `MARK` de `aplicacao/visual.py` para gerar `Lume.ico` em vários tamanhos entre 16 e 256 píxeis. Cria `versao.txt` no formato `VSVersionInfo` com o nome do produto, versão e idioma português de Portugal. Sincroniza a versão com `aplicacao/ambiente.py`.
-- Em `aplicacao/ambiente.py` separa os caminhos. No executável, lê os recursos a partir de `sys._MEIPASS` e guarda os dados em `%LOCALAPPDATA%\Lume\dados`. Na versão Python usa a raiz do projeto e a respetiva subpasta `dados`. As definições continuam disponíveis depois de a pasta temporária do executável desaparecer.
-- Antes de publicar, exige um único `saida\Lume.exe` e lança-o com `--verificar-exe` a partir de um diretório vazio. Usa um perfil temporário para os dados e deixa apenas as pastas do Windows no `PATH`. Em `aplicacao/autoteste.py` inicializa a janela sem a mostrar, confirma o SQLite, corre `-version` nas quatro ferramentas, cria uma amostra de vídeo com áudio e comprime-a em H.264 no CPU com verificação completa. Devolve um código de erro em caso de falha. Só usa `os.replace` para atualizar `dist\Lume.exe` após o teste ter terminado com êxito.
+- Em `aplicacao/ambiente.py` lê recursos de `sys._MEIPASS` no EXE e usa `%LOCALAPPDATA%\Lume` para `dados` e `ferramentas`. Em Python as pastas continuam na raiz do projeto.
+- Em `aplicacao/componentes.py` e `aplicacao/preparacao.py` verifica os ficheiros locais do FFmpeg ao arrancar. Se faltarem ou estiverem danificados, permite cancelar, importar uma pasta extraída ou autorizar a transferência do pacote e do 7zr. Faz o trabalho numa tarefa Qt, valida antes de substituir e mantém o conjunto anterior em caso de falha. A deteção de incompatibilidade de API pode pedir o pacote NVENC 13.0 separadamente. A recusa permite continuar com outro codificador.
+- Testa o EXE antes de atualizar `dist`. Usa uma pasta vazia, um perfil temporário com importação local verificada do FFmpeg principal e apenas Windows no PATH. O autoteste `--verificar-exe` verifica a janela, SQLite, FFmpeg, FFprobe, FFplay e uma conversão H.264 CPU com áudio sem rede. O ambiente de desenvolvimento testa também o FFmpeg alternativo. Publica com os.replace só após êxito.
 - Testa também a falha simulada de uma nova construção com uma cópia anterior no destino. Confirma que a anterior continua intacta. A construção não altera a `.venv` de trabalho.
 
 A documentação do [PyInstaller sobre os caminhos em execução](https://pyinstaller.org/en/stable/runtime-information.html) e [sobre ficheiros de especificação](https://pyinstaller.org/en/stable/spec-files.html) descreve estes mecanismos. O executável criado localmente fica sem assinatura digital.
@@ -273,15 +274,15 @@ ferramentas\python\python.exe -I -B scripts\distribuir.py --release
 
 | Resultado em `dist` | Conteúdo |
 | --- | --- |
-| `Lume-1.2.1-GitHub.zip` | Os ficheiros de `FILES` diretamente na raiz, incluindo `.github`, `.gitignore` e as capturas. A única entrada sob `ferramentas` é o manifesto. |
-| `Lume.exe` | Aplicação autónoma que passou pelo ensaio da secção 9. |
-| `Lume-1.2.1-Windows-x64.zip` | Código e ferramentas locais. A opção `--offline` gera apenas este ZIP depois de restaurar as ferramentas. |
-| `Lume-1.2.1-Notices.zip` | Avisos, licenças e configurações dos fornecedores. |
+| `Lume-1.3.0-GitHub.zip` | Os ficheiros de `FILES` diretamente na raiz, incluindo `.github`, `.gitignore` e as capturas. A única entrada sob `ferramentas` é o manifesto. |
+| `Lume.exe` | Aplicação com Python e Qt, sem binários de vídeo, testada pela secção 9. |
+| `Lume-1.3.0-Windows-x64.zip` | Pacote local com ferramentas só para desenvolvimento, criado unicamente com `--offline`. Não anexar à Release. |
+| `Lume-1.3.0-Notices.zip` | Avisos, licenças e configurações dos fornecedores. |
 | `SHA256SUMS.txt` | Somas do executável e dos dois ZIP de distribuição. |
 
 ### Revisão antes de publicar
 
 1. Confirma que o ZIP do GitHub e o Git têm o mesmo inventário. A pasta `.github` inclui o fluxo de construção, os modelos de participação e a configuração de atualização das ações. Nunca distribuas `.git`, `dados`, `.venv`, a cache de transferências, vídeos pessoais, caminhos locais, credenciais ou registos.
-2. Extrai o pacote autónomo para outra pasta com espaços e acentos. Em Windows, corre os testes sem rede e abre a aplicação. Confirma também que o executável funciona sozinho, mantém o histórico e conserva os originais.
+2. Testa o ZIP de origem, a instalação das ferramentas, a abertura sem rede após a preparação e o histórico numa pasta com espaços e acentos. Confirma que os binários de vídeo estão excluídos dos anexos públicos.
 3. Identifica os testes feitos num equipamento real, as simulações e as verificações ainda necessárias. Em caso de mudança de binários, revê as versões, hashes e as fontes em [THIRD_PARTY.md](THIRD_PARTY.md).
 4. Para uma nova versão, mantém a etiqueta `vX.Y.Z` alinhada com `aplicacao/ambiente.py` e `versao.txt`. O fluxo [Windows x64](.github/workflows/windows.yml) gera artefactos em envios para `main` e `master` e em execuções manuais. O envio da etiqueta gera um rascunho após os testes. Segue o [guia de publicação](docs/PUBLICAR.md) para a revisão final.

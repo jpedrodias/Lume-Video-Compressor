@@ -10,7 +10,7 @@ BASE = Path(__file__).resolve().parent
 if not getattr(sys, "frozen", False):
     sys.path.insert(0, str(BASE))
 
-from aplicacao.ambiente import DATA, VERSAO
+from aplicacao.ambiente import DATA, EMPACOTADO, VERSAO
 
 
 def launch():
@@ -39,6 +39,11 @@ def launch():
 
     sys.excepthook = report
     log.info("Arranque do Lume %s", VERSAO)
+    if EMPACOTADO:
+        from aplicacao.preparacao import preparar_ferramentas
+
+        if not preparar_ferramentas():
+            return 0
     window = MainWindow(DATA)
     window.show()
     return app.exec()

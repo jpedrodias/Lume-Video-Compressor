@@ -545,6 +545,184 @@ class LumeTest(unittest.TestCase):
         self.assertFalse(candidate.exists())
         self.assertEqual(list(dist.iterdir()), [target])
 
+    def test_22_preparacao_recusa_sem_rede(self):
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QApplication
+        from aplicacao.preparacao import Pacote, Preparacao
+
+        app = QApplication.instance() or QApplication([])
+        for grupo in ("ffmpeg", "nvenc13"):
+            pacote = Pacote(grupo, self.folder / "perfil limpo" / "ferramentas")
+            janela = Preparacao(pacote)
+            with patch("aplicacao.componentes.transferir") as rede:
+                QTimer.singleShot(0, janela.cancelar.click)
+                self.assertFalse(janela.verificar())
+                rede.assert_not_called()
+            self.assertFalse(pacote.destino.exists())
+            janela.deleteLater()
+        app.processEvents()
+
+    def test_23_preparacao_local_reparacao_e_integridade(self):
+        from aplicacao.componentes import Pacote
+
+        pacote = Pacote("ffmpeg", self.folder / "instalação & teste")
+        origem = ROOT / "ferramentas"
+        with patch("aplicacao.componentes.transferir") as rede:
+            pacote.instalar(origem, self.runner, lambda *_: None)
+            self.assertFalse(pacote.pendentes())
+            pacote.instalar(None, self.runner, lambda *_: None)
+            ficheiro = pacote.destino / "ffprobe.exe"
+            ficheiro.write_bytes(b"danificado")
+            self.assertEqual(pacote.pendentes(), ["ffprobe.exe"])
+            with self.assertRaises(MediaError):
+                pacote.instalar(pacote.destino, self.runner, lambda *_: None)
+            self.assertEqual(ficheiro.read_bytes(), b"danificado")
+            pacote.instalar(origem, self.runner, lambda *_: None)
+            self.assertFalse(pacote.pendentes())
+            rede.assert_not_called()
+        alheio = pacote.destino / "alheio.dll"
+        alheio.write_bytes(b"nao apagar")
+        with self.assertRaises(MediaError):
+            pacote.pendentes()
+        self.assertEqual(alheio.read_bytes(), b"nao apagar")
+        self.assertFalse(list(pacote.destino.parent.glob(".lume-*")))
+
+    def test_24_cancelamento_e_falha_na_transferencia(self):
+        from aplicacao.componentes import Pacote
+
+        pacote = Pacote("nvenc13", self.folder / "transferência")
+        runner = Runner()
+        runner.cancel()
+        with patch("aplicacao.componentes.transferir") as rede:
+            with self.assertRaises(Cancelled):
+                pacote.instalar(None, runner, lambda *_: None)
+            rede.assert_not_called()
+            rede.side_effect = ValueError("SHA-256 inválido")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                pacote.instalar(None, self.runner, lambda *_: None)
+            rede.assert_called_once()
+        self.assertFalse(pacote.destino.exists())
+        self.assertFalse(list(pacote.destino.parent.glob(".lume-*")))
+
+    def test_25_pedir_nvenc_apenas_quando_necessario(self):
+        from unittest.mock import Mock
+
+        erro = MediaError("NVENC Required: 13.1 Found: 13.0")
+        confirmar = Mock(return_value=False)
+        hw = Hardware(confirmar)
+        with patch.object(self.runner, "run", side_effect=[(b"ok", ""), erro, erro, (b"ok", "")]):
+            self.assertTrue(hw.test("h264", "nvenc", False, self.runner))
+            confirmar.assert_not_called()
+            hw.reset()
+            self.assertFalse(hw.test("hevc", "nvenc", False, self.runner))
+            self.assertFalse(hw.test("h264", "nvenc", False, self.runner))
+            confirmar.assert_called_once()
+            hw.reset()
+            confirmar.return_value = True
+            self.assertTrue(hw.test("h264", "nvenc", False, self.runner))
+            self.assertTrue(hw.results["h264", "nvenc", False].compatibility)
+            self.assertEqual(confirmar.call_count, 2)
+
+    def test_26_pedido_da_tarefa_na_janela(self):
+        from PySide6.QtCore import QThread
+        from PySide6.QtWidgets import QApplication
+        from aplicacao.janela import MainWindow
+        from aplicacao.tarefas import Task
+
+        app = QApplication.instance() or QApplication([])
+        with patch("aplicacao.janela.EMPACOTADO", True):
+            janela = MainWindow(self.folder / "perfil GPU")
+        tarefas = []
+        def recusar(grupo, parent):
+            tarefas.append((grupo, QThread.currentThread() == app.thread()))
+            return False
+
+        def simular(args, **kw):
+            if "h264_nvenc" in args:
+                raise MediaError("NVENC Required: 13.1 Found: 13.0")
+            raise MediaError("No device")
+
+        tarefa = Task("detect", janela.hw)
+        with patch.object(tarefa.runner, "run", side_effect=simular), patch(
+            "aplicacao.preparacao.preparar_ferramentas", side_effect=recusar
+        ), patch("aplicacao.janela.show_hw"), patch("aplicacao.janela.show_text"):
+            janela.begin(tarefa)
+            fim = time.monotonic() + 10
+            while janela.task and time.monotonic() < fim:
+                app.processEvents()
+                time.sleep(0.005)
+            self.assertIsNone(janela.task)
+            self.assertEqual(tarefas, [("nvenc13", True)])
+        janela.close()
+
+    def test_27_rejeitar_transferencia_adulterada_e_redirecionamento(self):
+        import io
+        from scripts.dependencias import transferir, RedirecionamentoHTTPS
+
+        class Resposta(io.BytesIO):
+            url = "https://example.invalid/arquivo"
+
+        spec = {"sha256": hashlib.sha256(b"ok").hexdigest(), "size": 2}
+        with patch("urllib.request.build_opener") as cliente:
+            for conteudo in (b"no", b"demasiado", b""):
+                cliente.return_value.open.return_value = Resposta(conteudo)
+                with self.assertRaises(ValueError):
+                    transferir(spec, Resposta.url, io.BytesIO())
+            cliente.return_value.open.return_value = Resposta(b"ok")
+            destino = io.BytesIO()
+            transferir(spec, Resposta.url, destino)
+            self.assertEqual(destino.getvalue(), b"ok")
+            with self.assertRaises(ValueError):
+                transferir(spec, "http://example.invalid", io.BytesIO())
+            with self.assertRaises(ValueError):
+                RedirecionamentoHTTPS().redirect_request(None, None, 302, "", {}, "http://example.invalid")
+
+    def test_28_falha_de_rede_e_importacao_na_janela(self):
+        from urllib.error import URLError
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QApplication
+        from aplicacao.preparacao import Pacote, Preparacao
+
+        app = QApplication.instance() or QApplication([])
+        pacote = Pacote("nvenc13", self.folder / "perfil de arranque")
+        d = Preparacao(pacote)
+        acoes = []
+        prazo = QTimer(d)
+        prazo.setSingleShot(True)
+        prazo.timeout.connect(d.reject)
+        prazo.start(60000)
+
+        def importar():
+            if d.tarefa:
+                QTimer.singleShot(20, importar)
+            elif d.erro.isVisible():
+                acoes.append(d.erro.text())
+                d.importar.click()
+            else:
+                d.reject()
+
+        def aceitar():
+            d.obter.click()
+            QTimer.singleShot(20, importar)
+
+        origem = str(ROOT / "ferramentas" / "nvenc13")
+        with patch("aplicacao.componentes.transferir", side_effect=URLError("offline")) as rede, patch(
+            "aplicacao.preparacao.QFileDialog.getExistingDirectory", return_value=origem
+        ):
+            QTimer.singleShot(0, aceitar)
+            self.assertTrue(d.verificar())
+            prazo.stop()
+            self.assertEqual(len(acoes), 1)
+            self.assertIn("Internet", acoes[0])
+            self.assertFalse(pacote.pendentes())
+            seguinte = Preparacao(pacote)
+            QTimer.singleShot(1000, seguinte.reject)
+            self.assertTrue(seguinte.verificar())
+            self.assertFalse(seguinte.isVisible())
+            rede.assert_called_once()
+        d.deleteLater()
+        app.processEvents()
+
 
 if __name__ == "__main__":
     logging.getLogger("lume").addHandler(logging.NullHandler())

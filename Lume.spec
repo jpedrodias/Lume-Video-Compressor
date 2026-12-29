@@ -18,15 +18,9 @@ analysis = Analysis(
     noarchive=False,
 )
 
-# Mantém as DLL junto do FFmpeg. As ferramentas são processos independentes.
-# Adiciona apenas recursos já verificados, sem recolher a pasta do projeto.
-items = []
-lines = (tools / "SHA256.txt").read_text(encoding="utf-8").splitlines()
-for line in lines:
-    _, name = line.split("  ", 1)
-    if name.startswith(("ferramentas/ffmpeg/", "ferramentas/nvenc13/")):
-        items.append(name)
-items += [
+# Os programas de vídeo são instalados pelo utilizador, fora do executável.
+items = [
+    "ferramentas/SHA256.txt", "scripts/dependencias.json",
     "LICENSE", "THIRD_PARTY.md", "ferramentas/python/LICENSE.txt",
     "licencas/COMPONENTES.txt", "licencas/GPL-3", "licencas/LGPL-3", "licencas/PyInstaller.txt",
 ]
@@ -34,10 +28,16 @@ for name in items:
     src = base / name
     if not src.is_file():
         raise FileNotFoundError(src)
-    if src.suffix.lower() in {".dll", ".exe"}:
-        analysis.binaries.append((name, str(src), "BINARY"))
-    else:
-        analysis.datas.append((name, str(src), "DATA"))
+    analysis.datas.append((name, str(src), "DATA"))
+
+proibidos = {
+    Path(line.split("  ", 1)[1]).name.lower()
+    for line in (tools / "SHA256.txt").read_text(encoding="utf-8").splitlines()
+    if "  ferramentas/ffmpeg/" in line and line.lower().endswith((".exe", ".dll"))
+}
+for name, src, kind in analysis.binaries + analysis.datas:
+    if Path(name).name.lower() in proibidos | {"7zr.exe"}:
+        raise RuntimeError(f"Ferramenta de vídeo indevida no executável: {name}")
 
 # Sem COLLECT e com os binários e dados no EXE, o resultado é um único ficheiro.
 pyz = PYZ(analysis.pure)
