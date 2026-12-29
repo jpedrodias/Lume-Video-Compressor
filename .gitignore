@@ -7,22 +7,35 @@
 *.sqlite*
 *.db
 *.csv
+
+# Local credentials and private keys
 *.env
 .env.*
+.git-credentials
+.netrc
+_netrc
+.pypirc
+credentials.json
+id_rsa
+id_ecdsa
+id_ed25519
 *.pem
 *.pfx
+*.p12
 *.key
+
+# All supported video formats, including case-sensitive checkouts
 *.[mM][pP]4
-*.mov
-*.mkv
-*.webm
-*.m4v
-*.avi
-*.3gp
-*.mts
-*.m2ts
-*.mpeg
-*.mpg
+*.[mM][oO][vV]
+*.[mM][kK][vV]
+*.[wW][eE][bB][mM]
+*.[mM]4[vV]
+*.[aA][vV][iI]
+*.3[gG][pP]
+*.[mM][tT][sS]
+*.[mM]2[tT][sS]
+*.[mM][pP][eE][gG]
+*.[mM][pP][gG]
 
 # Local environments and developer tools
 .venv*/
